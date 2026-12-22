@@ -22,6 +22,7 @@ var camera: Camera3D
 func _ready() -> void:
 	_build_world()
 	_build_field()
+	_build_stadium()
 	_build_goals()
 	_build_teams()
 	_build_ball()
@@ -75,6 +76,14 @@ func _build_field() -> void:
 	_add_line(Vector3(0, 0.012, -FIELD_Z / 2 + 0.25), Vector3(FIELD_X - 0.5, 0.02, 0.12), Color.WHITE)
 	_add_line(Vector3(0, 0.012, FIELD_Z / 2 - 0.25), Vector3(FIELD_X - 0.5, 0.02, 0.12), Color.WHITE)
 	_add_line(Vector3(0, 0.02, 0), Vector3(0.12, 0.02, FIELD_Z - 0.5), Color.WHITE)
+	_add_line(Vector3(-FIELD_X / 2 + 8, 0.02, 0), Vector3(0.12, 0.02, 16), Color.WHITE)
+	_add_line(Vector3(-FIELD_X / 2 + 16, 0.02, 0), Vector3(0.12, 0.02, 8), Color.WHITE)
+	_add_line(Vector3(-FIELD_X / 2 + 8, 0.02, -8), Vector3(16, 0.02, 0.12), Color.WHITE)
+	_add_line(Vector3(-FIELD_X / 2 + 8, 0.02, 8), Vector3(16, 0.02, 0.12), Color.WHITE)
+	_add_line(Vector3(FIELD_X / 2 - 8, 0.02, 0), Vector3(0.12, 0.02, 16), Color.WHITE)
+	_add_line(Vector3(FIELD_X / 2 - 16, 0.02, 0), Vector3(0.12, 0.02, 8), Color.WHITE)
+	_add_line(Vector3(FIELD_X / 2 - 8, 0.02, -8), Vector3(16, 0.02, 0.12), Color.WHITE)
+	_add_line(Vector3(FIELD_X / 2 - 8, 0.02, 8), Vector3(16, 0.02, 0.12), Color.WHITE)
 	var circle := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = 4.85
@@ -114,30 +123,129 @@ func _make_player(team_color: Color, pos: Vector3, is_user := false) -> Characte
 	var body := CharacterBody3D.new()
 	body.position = pos
 	body.set_meta("is_user", is_user)
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.48
-	capsule.height = 1.8
-	var visual := MeshInstance3D.new()
-	visual.mesh = capsule
-	visual.material_override = _mat(team_color)
-	visual.position.y = 0.9
-	body.add_child(visual)
+	# Original low-poly human footballer: shirt, shorts, limbs, socks and boots.
+	var skin := _mat(Color(0.72, 0.49, 0.34))
+	var shirt := MeshInstance3D.new()
+	var torso := CapsuleMesh.new()
+	torso.radius = 0.34
+	torso.height = 0.92
+	shirt.mesh = torso
+	shirt.position.y = 1.18
+	shirt.material_override = _mat(team_color)
+	body.add_child(shirt)
+	var shorts := MeshInstance3D.new()
+	var short_mesh := BoxMesh.new()
+	short_mesh.size = Vector3(0.58, 0.34, 0.34)
+	shorts.mesh = short_mesh
+	shorts.position.y = 0.66
+	shorts.material_override = _mat(team_color.darkened(0.28))
+	body.add_child(shorts)
 	var head := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
-	sphere.radius = 0.3
-	sphere.height = 0.6
+	sphere.radius = 0.22
+	sphere.height = 0.44
 	head.mesh = sphere
-	head.position.y = 1.95
-	head.material_override = _mat(Color(0.82, 0.64, 0.48))
+	head.position.y = 1.88
+	head.material_override = skin
 	body.add_child(head)
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.225
+	hair_mesh.height = 0.22
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0, 2.04, 0)
+	hair.material_override = _mat(Color(0.10, 0.07, 0.045))
+	body.add_child(hair)
+	for side in [-1.0, 1.0]:
+		var arm := MeshInstance3D.new()
+		var arm_mesh := CapsuleMesh.new()
+		arm_mesh.radius = 0.105
+		arm_mesh.height = 0.72
+		arm.mesh = arm_mesh
+		arm.position = Vector3(side * 0.43, 1.22, 0)
+		arm.rotation.z = side * -0.18
+		arm.material_override = skin
+		body.add_child(arm)
+		var leg := MeshInstance3D.new()
+		var leg_mesh := CapsuleMesh.new()
+		leg_mesh.radius = 0.13
+		leg_mesh.height = 0.72
+		leg.mesh = leg_mesh
+		leg.position = Vector3(side * 0.17, 0.30, 0)
+		leg.material_override = _mat(Color(0.88, 0.88, 0.86))
+		body.add_child(leg)
+		var boot := MeshInstance3D.new()
+		var boot_mesh := BoxMesh.new()
+		boot_mesh.size = Vector3(0.22, 0.12, 0.36)
+		boot.mesh = boot_mesh
+		boot.position = Vector3(side * 0.17, 0.08, -0.08)
+		boot.material_override = _mat(Color(0.08, 0.08, 0.09), 0.45)
+		body.add_child(boot)
 	var col := CollisionShape3D.new()
 	var cs := CapsuleShape3D.new()
-	cs.radius = 0.48
+	cs.radius = 0.34
 	cs.height = 1.8
 	col.shape = cs
 	col.position.y = 0.9
 	body.add_child(col)
 	return body
+
+func _build_stadium() -> void:
+	# Tiered grandstands surrounding the pitch, with roof fascia and floodlights.
+	var concrete := _mat(Color(0.16, 0.19, 0.23))
+	var seat_a := _mat(Color(0.10, 0.23, 0.38))
+	var seat_b := _mat(Color(0.72, 0.75, 0.78))
+	for side in [-1.0, 1.0]:
+		for row in range(7):
+			var tier := MeshInstance3D.new()
+			var block := BoxMesh.new()
+			block.size = Vector3(48.0, 0.62, 1.55)
+			tier.mesh = block
+			tier.position = Vector3(0, 1.0 + float(row) * 0.72, side * (16.2 + float(row) * 1.05))
+			tier.material_override = concrete
+			add_child(tier)
+			var seat_strip := MeshInstance3D.new()
+			var seats := BoxMesh.new()
+			seats.size = Vector3(47.0, 0.18, 0.42)
+			seat_strip.mesh = seats
+			seat_strip.position = Vector3(0, 1.42 + float(row) * 0.72, side * (15.55 + float(row) * 1.05))
+			seat_strip.material_override = seat_a if row % 2 == 0 else seat_b
+			add_child(seat_strip)
+		var roof := MeshInstance3D.new()
+		var roof_mesh := BoxMesh.new()
+		roof_mesh.size = Vector3(50.0, 0.5, 3.4)
+		roof.mesh = roof_mesh
+		roof.position = Vector3(0, 7.1, side * 23.0)
+		roof.material_override = _mat(Color(0.055, 0.075, 0.105), 0.55)
+		add_child(roof)
+	for side in [-1.0, 1.0]:
+		for row in range(6):
+			var end_tier := MeshInstance3D.new()
+			var end_mesh := BoxMesh.new()
+			end_mesh.size = Vector3(1.45, 0.62, 31.0)
+			end_tier.mesh = end_mesh
+			end_tier.position = Vector3(side * (22.8 + float(row) * 0.95), 1.0 + float(row) * 0.72, 0)
+			end_tier.material_override = concrete
+			add_child(end_tier)
+	for x in [-23.0, 23.0]:
+		for z in [-14.0, 14.0]:
+			var pole := MeshInstance3D.new()
+			var pole_mesh := CylinderMesh.new()
+			pole_mesh.top_radius = 0.10
+			pole_mesh.bottom_radius = 0.18
+			pole_mesh.height = 13.0
+			pole.mesh = pole_mesh
+			pole.position = Vector3(x, 6.5, z)
+			pole.material_override = _mat(Color(0.22, 0.25, 0.29))
+			add_child(pole)
+			var lamp := SpotLight3D.new()
+			lamp.position = Vector3(x, 12.5, z)
+			lamp.rotation_degrees = Vector3(-65, 0, 0)
+			lamp.light_energy = 2.0
+			lamp.spot_range = 38.0
+			lamp.spot_angle = 48.0
+			add_child(lamp)
+
 
 func _build_teams() -> void:
 	player = _make_player(Color(0.05, 0.25, 0.95), Vector3(-12, 0, 0), true)
