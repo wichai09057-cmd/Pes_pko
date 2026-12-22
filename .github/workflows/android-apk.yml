@@ -51,9 +51,9 @@ jobs:
           godot --headless --editor --path . --quit --verbose
       - name: Start Android Debug Bridge
         run: |
-          adb version
-          adb start-server
-          adb devices
+          "$ANDROID_HOME/platform-tools/adb" version
+          "$ANDROID_HOME/platform-tools/adb" start-server
+          "$ANDROID_HOME/platform-tools/adb" devices
       - name: Export debug APK
         run: godot --headless --verbose --path . --export-debug "Android" build/PK_FOOTBALL_4K-debug.apk
       - name: Verify APK
