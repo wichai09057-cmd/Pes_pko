@@ -1,0 +1,16 @@
+# Godot generated cache and imports
+.godot/
+.import/
+
+# Exported builds
+/build/
+/export/
+*.apk
+*.aab
+*.pck
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
