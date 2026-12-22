@@ -264,7 +264,7 @@ func _update_ai(delta: float) -> void:
 				target = ball.position + Vector3(-2, 0, 0)
 			else:
 				target = ball.position + Vector3(1.5, 0, 0)
-			var d := target - n.position
+			var d: Vector3 = target - n.position
 			d.y = 0
 			if d.length() > 1.8:
 				n.velocity.x = d.normalized().x * 3.2
