@@ -19,25 +19,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
       - name: Set up Godot 4.3 with export templates
         uses: chickensoft-games/setup-godot@v1
         with:
           version: 4.3.0
           use-dotnet: false
           include-templates: true
-
       - name: Configure Godot Android SDK
         run: |
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
@@ -52,17 +48,14 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
           mkdir -p build
-          godot --headless --editor --path . --quit
-
+          godot --headless --editor --path . --quit --verbose
       - name: Export debug APK
-        run: godot --headless --path . --export-debug "Android" build/PK_FOOTBALL_4K-debug.apk
-
+        run: godot --headless --verbose --path . --export-debug "Android" build/PK_FOOTBALL_4K-debug.apk
       - name: Verify APK
         run: |
           test -s build/PK_FOOTBALL_4K-debug.apk
           file build/PK_FOOTBALL_4K-debug.apk
           sha256sum build/PK_FOOTBALL_4K-debug.apk
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
