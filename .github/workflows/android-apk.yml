@@ -49,6 +49,11 @@ jobs:
           EOF
           mkdir -p build
           godot --headless --editor --path . --quit --verbose
+      - name: Start Android Debug Bridge
+        run: |
+          adb version
+          adb start-server
+          adb devices
       - name: Export debug APK
         run: godot --headless --verbose --path . --export-debug "Android" build/PK_FOOTBALL_4K-debug.apk
       - name: Verify APK
